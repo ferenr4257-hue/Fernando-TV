@@ -114,7 +114,8 @@ jobs:
               'cine aventura','investiga us','latv','más adrenalina','mas adrenalina',
               'misterios sin resolver','novelista','dog el cazarrecompensa',
               'minuto para ganar','misterios médicos','misterios medicos',
-              'plutotv sanctuary','pluto tv sanctuary','turismo hd'
+              'plutotv sanctuary','pluto tv sanctuary','turismo hd',
+              'espn deportes','fox deportes'
             ]
             return any(x in spanish_langs for x in langs) or any(x in text for x in spanish_names)
           def direct_stream(url):
