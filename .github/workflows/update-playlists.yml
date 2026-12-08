@@ -122,9 +122,20 @@ jobs:
             out.extend([ext,*extras,url]);seen.add(key);seen_urls.add(url)
             if cid:seen_ids.add(cid)
 
-          # Put all USA kids channels first, separated by language.
-          # They are marked seen here so they will not be duplicated later.
+          # Build dedicated Kids groups from every playlist source first.
+          # Spanish-speaking countries feed Kids - Spanish; English USA feeds
+          # Kids - English. Entries added here are de-duplicated from later groups.
+          base=Path('Countries/Central-America')
           usa_entries=list(entries('Americas/usa.m3u'))
+          mexico_entries=list(entries('Americas/mexico.m3u'))
+          southam_entries=list(entries('Americas/south-america.m3u'))
+          spain_entries=list(entries('Europe/spain.m3u'))
+          italy_entries=list(entries('Europe/italy.m3u'))
+          central_entries={}
+          for country,file in central:
+            central_entries[country]=list(entries(base/file))
+
+          # English and Spanish USA kids.
           for spanish in (False,True):
             group='Kids - Spanish' if spanish else 'Kids - English'
             for ext,extra,url in usa_entries:
@@ -133,11 +144,31 @@ jobs:
               if is_spanish_us(cid,ext)!=spanish:continue
               add(set_group(ext,group),extra,url)
 
-          base=Path('Countries/Central-America')
+          # Kids channels from Spanish-speaking country playlists.
+          for ext,extra,url in mexico_entries:
+            if broad_category(base_id(ext),ext)=='Kids & Family':
+              add(set_group(ext,'Kids - Spanish'),extra,url)
+          for country,file in central:
+            if country in blocked or country=='Belize':continue
+            for ext,extra,url in central_entries[country]:
+              if country=='Nicaragua' and not direct_stream(url):continue
+              if broad_category(base_id(ext),ext)=='Kids & Family':
+                add(set_group(ext,'Kids - Spanish'),extra,url)
+          for ext,extra,url in southam_entries:
+            cid=base_id(ext);code=(meta.get(cid) or {}).get('country');country=country_names.get(code,code or 'South America')
+            if country in blocked:continue
+            if broad_category(cid,ext)=='Kids & Family':
+              add(set_group(ext,'Kids - Spanish'),extra,url)
+          for ext,extra,url in spain_entries:
+            if broad_category(base_id(ext),ext)=='Kids & Family':
+              add(set_group(ext,'Kids - Spanish'),extra,url)
+
+          # Normal country/category sections. Kids already added above are skipped.
           for country,file in central:
             if country in blocked:continue
-            for ext,extra,url in entries(base/file):
+            for ext,extra,url in central_entries[country]:
               if country=='Nicaragua' and not direct_stream(url):continue
+              if country!='Belize' and broad_category(base_id(ext),ext)=='Kids & Family':continue
               add(set_group(ext,country),extra,url)
             if country=='Costa Rica':
               test=base/'Costa-Rica2'/'costa-rica2.m3u'
@@ -148,25 +179,29 @@ jobs:
             if cat=='Kids & Family':continue
             group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
             add(set_group(ext,group),extra,url)
-          for ext,extra,url in entries('Americas/mexico.m3u'):add(set_group(ext,'Mexico - '+broad_category(base_id(ext),ext)),extra,url)
-          for ext,extra,url in entries('Americas/south-america.m3u'):
+          for ext,extra,url in mexico_entries:
+            if broad_category(base_id(ext),ext)=='Kids & Family':continue
+            add(set_group(ext,'Mexico - '+broad_category(base_id(ext),ext)),extra,url)
+          for ext,extra,url in southam_entries:
             cid=base_id(ext);code=(meta.get(cid) or {}).get('country');country=country_names.get(code,code or 'South America')
             if country in blocked:continue
+            if broad_category(cid,ext)=='Kids & Family':continue
             add(set_group(ext,country),extra,url)
-          for country,path in [('Spain','Europe/spain.m3u'),('Italy','Europe/italy.m3u')]:
+          for country,path_entries in [('Spain',spain_entries),('Italy',italy_entries)]:
             if country in blocked:continue
-            for ext,extra,url in entries(path):add(set_group(ext,country),extra,url)
+            for ext,extra,url in path_entries:
+              if country=='Spain' and broad_category(base_id(ext),ext)=='Kids & Family':continue
+              add(set_group(ext,country),extra,url)
           for country,path in [('USA','Sources/Ungeoblocked/US.m3u'),('Spain','Sources/Ungeoblocked/ES.m3u')]:
             if country in blocked:continue
             for ext,extra,url in entries(path):
               cid=base_id(ext)
               if cid and cid in seen_ids:continue
-              if country=='USA':
-                cat=broad_category(cid,ext)
-                if cat=='Kids & Family':
-                  group='Kids - Spanish' if is_spanish_us(cid,ext) else 'Kids - English'
-                else:
-                  group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
+              cat=broad_category(cid,ext)
+              if cat=='Kids & Family':
+                group='Kids - Spanish' if country=='Spain' or is_spanish_us(cid,ext) else 'Kids - English'
+              elif country=='USA':
+                group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
               else:group='Spain'
               add(set_group(ext,group),extra,url)
           add('#EXTINF:-1 group-title="USA Spanish - Sports",Canela Deportes',[], 'https://amg00658-amg00658c10-canelatv-international-7279.playouts.now.amagi.tv/playlist/amg00658-canelamediafast-deporteslt-canelatvinternational/playlist.m3u8')
