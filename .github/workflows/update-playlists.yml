@@ -110,7 +110,11 @@ jobs:
               'cinelatino','deportes en español','noticias en español','noticias 24/7',
               'vix','vixtv','vix tv','rcn más','rcn mas','caracol','mega tv',
               'america teve','américa tevé','telecentro','sur peru','sur perú',
-              'dominicana','puerto rico','hispano','hispana','hispanic'
+              'dominicana','puerto rico','hispano','hispana','hispanic',
+              'cine aventura','investiga us','latv','más adrenalina','mas adrenalina',
+              'misterios sin resolver','novelista','dog el cazarrecompensa',
+              'minuto para ganar','misterios médicos','misterios medicos',
+              'plutotv sanctuary','pluto tv sanctuary','turismo hd'
             ]
             return any(x in spanish_langs for x in langs) or any(x in text for x in spanish_names)
           def direct_stream(url):
