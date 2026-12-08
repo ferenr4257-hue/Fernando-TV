@@ -29,6 +29,7 @@ jobs:
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/regions/southam.m3u -o Americas/south-america.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/es.m3u -o Europe/spain.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/it.m3u -o Europe/italy.m3u
+          curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/ru.m3u -o Europe/russia.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/bz.m3u -o Countries/Central-America/belize.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/cr.m3u -o Countries/Central-America/costa-rica.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/sv.m3u -o Countries/Central-America/el-salvador.m3u
@@ -40,7 +41,7 @@ jobs:
           curl -L --fail --retry 3 https://raw.githubusercontent.com/matte-oss/iptv-ungeoblocked/main/countries/ES.m3u -o Sources/Ungeoblocked/ES.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/api/channels.json -o /tmp/channels.json
           curl -L --fail --retry 3 https://iptv-org.github.io/api/countries.json -o /tmp/countries.json
-          find Europe -type f ! -name 'spain.m3u' ! -name 'italy.m3u' -delete
+          find Europe -type f ! -name 'spain.m3u' ! -name 'italy.m3u' ! -name 'russia.m3u' -delete
           rm -rf Asia Countries/Asia
           rm -f Americas/north-america.m3u Americas/caribbean.m3u Americas/central-america.m3u Countries/costa-rica.m3u
 
@@ -51,7 +52,7 @@ jobs:
           countries=json.loads(Path('/tmp/countries.json').read_text(encoding='utf-8'))
           meta={c.get('id'):c for c in channels if c.get('id')}
           country_names={c.get('code'):c.get('name',c.get('code')) for c in countries}
-          blocked={'Qatar','India','South Korea','Armenia','Sweden','United Kingdom','China','Puerto Rico','Guyana','Cuba','Netherlands','Hungary','France','Poland','Portugal','Canada','Iran','Israel','Turkey','North Korea','Thailand','Japan','Austria','Russia','Suriname','Switzerland','Monaco','French Guiana','Mozambique','South Africa','Indonesia','Singapore'}
+          blocked={'Qatar','India','South Korea','Armenia','Sweden','United Kingdom','China','Puerto Rico','Guyana','Cuba','Netherlands','Hungary','France','Poland','Portugal','Canada','Iran','Israel','Turkey','North Korea','Thailand','Japan','Austria','Suriname','Switzerland','Monaco','French Guiana','Mozambique','South Africa','Indonesia','Singapore'}
           central=[('Costa Rica','costa-rica.m3u'),('Nicaragua','nicaragua.m3u'),('Panama','panama.m3u'),('Guatemala','guatemala.m3u'),('El Salvador','el-salvador.m3u'),('Honduras','honduras.m3u'),('Belize','belize.m3u')]
           cr_additions=[
             ('TicaVision.cr','TicaVisión - Alternative','https://5eac7b031d945.streamlock.net/TICAVISION/TICAVISION/playlist.m3u8'),
@@ -139,6 +140,7 @@ jobs:
           southam_entries=list(entries('Americas/south-america.m3u'))
           spain_entries=list(entries('Europe/spain.m3u'))
           italy_entries=list(entries('Europe/italy.m3u'))
+          russia_entries=list(entries('Europe/russia.m3u'))
           central_entries={}
           for country,file in central:
             central_entries[country]=list(entries(base/file))
@@ -195,7 +197,7 @@ jobs:
             if country in blocked:continue
             if broad_category(cid,ext)=='Kids & Family':continue
             add(set_group(ext,country),extra,url)
-          for country,path_entries in [('Spain',spain_entries),('Italy',italy_entries)]:
+          for country,path_entries in [('Spain',spain_entries),('Italy',italy_entries),('Russia',russia_entries)]:
             if country in blocked:continue
             for ext,extra,url in path_entries:
               if country=='Spain' and broad_category(base_id(ext),ext)=='Kids & Family':continue
