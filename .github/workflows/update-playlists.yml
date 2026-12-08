@@ -121,6 +121,18 @@ jobs:
             if key in seen or url in seen_urls:return
             out.extend([ext,*extras,url]);seen.add(key);seen_urls.add(url)
             if cid:seen_ids.add(cid)
+
+          # Put all USA kids channels first, separated by language.
+          # They are marked seen here so they will not be duplicated later.
+          usa_entries=list(entries('Americas/usa.m3u'))
+          for spanish in (False,True):
+            group='Kids - Spanish' if spanish else 'Kids - English'
+            for ext,extra,url in usa_entries:
+              cid=base_id(ext)
+              if broad_category(cid,ext)!='Kids & Family':continue
+              if is_spanish_us(cid,ext)!=spanish:continue
+              add(set_group(ext,group),extra,url)
+
           base=Path('Countries/Central-America')
           for country,file in central:
             if country in blocked:continue
@@ -131,8 +143,11 @@ jobs:
               test=base/'Costa-Rica2'/'costa-rica2.m3u'
               if test.exists():
                 for ext,extra,url in entries(test):add(set_group(ext,'Costa Rica2'),extra,url)
-          for ext,extra,url in entries('Americas/usa.m3u'):
-            cid=base_id(ext);cat=broad_category(cid,ext);group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}';add(set_group(ext,group),extra,url)
+          for ext,extra,url in usa_entries:
+            cid=base_id(ext);cat=broad_category(cid,ext)
+            if cat=='Kids & Family':continue
+            group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
+            add(set_group(ext,group),extra,url)
           for ext,extra,url in entries('Americas/mexico.m3u'):add(set_group(ext,'Mexico - '+broad_category(base_id(ext),ext)),extra,url)
           for ext,extra,url in entries('Americas/south-america.m3u'):
             cid=base_id(ext);code=(meta.get(cid) or {}).get('country');country=country_names.get(code,code or 'South America')
@@ -147,13 +162,17 @@ jobs:
               cid=base_id(ext)
               if cid and cid in seen_ids:continue
               if country=='USA':
-                cat=broad_category(cid,ext);group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
+                cat=broad_category(cid,ext)
+                if cat=='Kids & Family':
+                  group='Kids - Spanish' if is_spanish_us(cid,ext) else 'Kids - English'
+                else:
+                  group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
               else:group='Spain'
               add(set_group(ext,group),extra,url)
           add('#EXTINF:-1 group-title="USA Spanish - Sports",Canela Deportes',[], 'https://amg00658-amg00658c10-canelatv-international-7279.playouts.now.amagi.tv/playlist/amg00658-canelamediafast-deporteslt-canelatvinternational/playlist.m3u8')
           add('#EXTINF:-1 group-title="USA Spanish - Movies",Canela Clásicos',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=652')
           add('#EXTINF:-1 group-title="USA Spanish - Movies",Canela Cinema',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1733')
-          add('#EXTINF:-1 group-title="USA Spanish - Kids & Family",Canela Kids',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=654')
+          add('#EXTINF:-1 group-title="Kids - Spanish",Canela Kids',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=654')
           add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Hits',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1058')
           add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Music',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=2548')
           add('#EXTINF:-1 group-title="USA Spanish - Series & Entertainment",Canela Novelas',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1152')
