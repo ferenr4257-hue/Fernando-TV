@@ -136,6 +136,13 @@ jobs:
                 cat=broad_category(cid,ext);group=f'USA Spanish - {cat}' if is_spanish_us(cid,ext) else f'USA - {cat}'
               else:group='Spain'
               add(set_group(ext,group),extra,url)
+          add('#EXTINF:-1 group-title="USA Spanish - Sports",Canela Deportes',[], 'https://amg00658-amg00658c10-canelatv-international-7279.playouts.now.amagi.tv/playlist/amg00658-canelamediafast-deporteslt-canelatvinternational/playlist.m3u8')
+          add('#EXTINF:-1 group-title="USA Spanish - Movies",Canela Clásicos',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=652')
+          add('#EXTINF:-1 group-title="USA Spanish - Movies",Canela Cinema',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1733')
+          add('#EXTINF:-1 group-title="USA Spanish - Kids & Family",Canela Kids',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=654')
+          add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Hits',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1058')
+          add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Music',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=2548')
+          add('#EXTINF:-1 group-title="USA Spanish - Series & Entertainment",Canela Novelas',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1152')
           add('#EXTINF:-1 tvg-id="RT.ru@SD" group-title="International News",RT News',[], 'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8')
           add('#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" group-title="International News",RT en Español',[], 'https://rt-esp.rttv.com/live/rtesp/playlist.m3u8')
           add('#EXTINF:-1 tvg-id="EuronewsSpanish.fr@SD" group-title="International News",Euronews Español',[], 'https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8')
