@@ -22,8 +22,9 @@ jobs:
       - name: Download and build public playlists
         run: |
           set -e
-          mkdir -p Americas Europe Countries/Central-America Sources/Ungeoblocked
+          mkdir -p Americas Europe Countries/Central-America Sources/Ungeoblocked Sources/FAST
           rm -rf Sources/Nexus Sources/Free-TV
+          rm -f Sources/FAST/*.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/us.m3u -o Americas/usa.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/mx.m3u -o Americas/mexico.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/regions/southam.m3u -o Americas/south-america.m3u
@@ -39,6 +40,12 @@ jobs:
           curl -L --fail --retry 3 https://iptv-org.github.io/iptv/countries/pa.m3u -o Countries/Central-America/panama.m3u
           curl -L --fail --retry 3 https://raw.githubusercontent.com/matte-oss/iptv-ungeoblocked/main/countries/US.m3u -o Sources/Ungeoblocked/US.m3u
           curl -L --fail --retry 3 https://raw.githubusercontent.com/matte-oss/iptv-ungeoblocked/main/countries/ES.m3u -o Sources/Ungeoblocked/ES.m3u
+          # Free ad-supported streaming TV (FAST) sources. These upstream playlists
+          # are regenerated regularly from Roku, Plex, Samsung TV Plus and LG Channels.
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/roku_all.m3u -o Sources/FAST/roku.m3u
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_us.m3u -o Sources/FAST/plex.m3u
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_us.m3u -o Sources/FAST/samsung.m3u
+          curl -L --fail --retry 3 https://raw.githubusercontent.com/BuddyChewChew/lg-playlist-generator/main/lg_channels_us.m3u -o Sources/FAST/lg.m3u
           curl -L --fail --retry 3 https://iptv-org.github.io/api/channels.json -o /tmp/channels.json
           curl -L --fail --retry 3 https://iptv-org.github.io/api/countries.json -o /tmp/countries.json
           find Europe -type f ! -name 'spain.m3u' ! -name 'italy.m3u' ! -name 'russia.m3u' -delete
@@ -221,6 +228,27 @@ jobs:
           add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Hits',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1058')
           add('#EXTINF:-1 group-title="USA Spanish - Music",Canela Music',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=2548')
           add('#EXTINF:-1 group-title="USA Spanish - Series & Entertainment",Canela Novelas',[], 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=1152')
+
+          # Import free FAST lineups after the core country lists. Preserve the
+          # platform name in the group while using Fernando-TV's category logic.
+          # URL and tvg-id de-duplication prevents exact repeats already in the master.
+          fast_sources=[
+            ('Roku','Sources/FAST/roku.m3u'),
+            ('Plex','Sources/FAST/plex.m3u'),
+            ('Samsung TV Plus','Sources/FAST/samsung.m3u'),
+            ('LG Channels','Sources/FAST/lg.m3u')]
+          for platform,path in fast_sources:
+            p=Path(path)
+            if not p.exists():continue
+            for ext,extra,url in entries(p):
+              cid=base_id(ext);cat=broad_category(cid,ext)
+              spanish=is_spanish_us(cid,ext)
+              if cat=='Kids & Family':
+                group='Kids - Spanish' if spanish else 'Kids - English'
+              else:
+                lang='Spanish' if spanish else 'English'
+                group=f'FAST {lang} - {cat}'
+              add(set_group(ext,group),extra,url)
           add('#EXTINF:-1 tvg-id="RT.ru@SD" group-title="International News",RT News',[], 'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8')
           add('#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" group-title="International News",RT en Español',[], 'https://rt-esp.rttv.com/live/rtesp/playlist.m3u8')
           add('#EXTINF:-1 tvg-id="EuronewsSpanish.fr@SD" group-title="International News",Euronews Español',[], 'https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8')
