@@ -243,11 +243,13 @@ jobs:
             for ext,extra,url in entries(p):
               cid=base_id(ext);cat=broad_category(cid,ext)
               spanish=is_spanish_us(cid,ext)
-              if cat=='Kids & Family':
-                group='Kids - Spanish' if spanish else 'Kids - English'
+              if spanish:
+                # Spanish FAST channels join Fernando-TV's existing Spanish sections.
+                group='Kids - Spanish' if cat=='Kids & Family' else f'USA Spanish - {cat}'
               else:
-                lang='Spanish' if spanish else 'English'
-                group=f'FAST {lang} - {cat}'
+                # Keep non-Spanish FAST channels separated by their originating platform.
+                # This makes Roku, Plex, Samsung TV Plus and LG Channels easy to browse.
+                group=f'{platform} - {cat}'
               add(set_group(ext,group),extra,url)
           add('#EXTINF:-1 tvg-id="RT.ru@SD" group-title="International News",RT News',[], 'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8')
           add('#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" group-title="International News",RT en Español',[], 'https://rt-esp.rttv.com/live/rtesp/playlist.m3u8')
