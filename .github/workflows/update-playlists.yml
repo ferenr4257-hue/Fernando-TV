@@ -97,8 +97,22 @@ jobs:
             if any(x in s for x in ['crime','court','true crime']):return 'Crime & Court'
             return 'General'
           def is_spanish_us(cid,line):
-            m=meta.get(cid) or {};langs=[str(x).lower() for x in (m.get('languages') or [])];text=(cid or '').lower()+' '+line.lower()
-            return any(x in langs for x in ['spa','es','spanish']) or any(x in text for x in ['univision','telemundo','estrella','televisa','azteca','latino','español','spanish'])
+            m=meta.get(cid) or {}
+            langs=[str(x).lower() for x in (m.get('languages') or [])]
+            text=((cid or '')+' '+line).lower()
+            # IPTV-org language metadata is the primary signal. Names are a
+            # fallback for US Spanish feeds whose metadata is incomplete.
+            spanish_langs={'spa','es','esp','spanish','español','castilian'}
+            spanish_names=[
+              'univision','unimas','unimás','telemundo','tele mundo','estrella',
+              'televisa','azteca','latino','latina','español','espanol','spanish',
+              'canela','novela','novelas','telenovela','telenovelas','cine latino',
+              'cinelatino','deportes en español','noticias en español','noticias 24/7',
+              'vix','vixtv','vix tv','rcn más','rcn mas','caracol','mega tv',
+              'america teve','américa tevé','telecentro','sur peru','sur perú',
+              'dominicana','puerto rico','hispano','hispana','hispanic'
+            ]
+            return any(x in spanish_langs for x in langs) or any(x in text for x in spanish_names)
           def direct_stream(url):
             u=url.lower().split('?',1)[0];return '.m3u8' in u or '.mpd' in u
           out=['#EXTM3U'];seen=set();seen_ids=set();seen_urls=set()
