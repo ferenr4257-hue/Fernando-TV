@@ -177,6 +177,27 @@ http://ott.streann.com:8080/loadbalancer/services/public/channels/59e60c4997381e
 http://138.117.4.70:8075/Canal06_CooTel/playlist.m3u8
 #EXTINF:-1 tvg-id="VivaTV.ni@SD" tvg-logo="https://i.imgur.com/n0buXRa.jpeg" group-title="Nicaragua",Viva TV [Not 24/7]
 https://cdn.amixtv.com/vivatv/index.m3u8
+# NICARAGUA SCRIBD TEST STREAMS
+#EXTINF:-1 group-title="Nicaragua",Canal 2 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-2/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 4 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-4/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 6 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-6/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 8 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-8/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 9 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-9/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 10 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-10/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 11 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-11/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 12 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-12/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 13 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-13/playlist.m3u8
+#EXTINF:-1 group-title="Nicaragua",Canal 23 Nicaragua - Test
+http://138.117.4.70:8079/streams/d/Canal-23/playlist.m3u8
 #EXTINF:-1 tvg-id="FOXCentral.mx@Pamana" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Panama",FOX Central Pamana (1080p)
 http://186.33.57.100:8000/play/a2oo/index.m3u8
 #EXTINF:-1 tvg-id="Planet1009FM.pa@SD" tvg-logo="https://i.imgur.com/8ZIBs8l.png" group-title="Panama",Planet 100.9 FM (1080p)
